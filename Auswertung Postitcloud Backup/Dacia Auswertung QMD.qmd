@@ -1,0 +1,796 @@
+---
+title: "Dacia Auswertung"
+author: "Dacia"
+format: html
+editor: visual
+---
+
+## Auswertung von Nutzerstudie
+
+Im Wintersemester 2023/24 wurde im Rahmen des Projekts [Virtueller Campus](https://virtueller-campus.uni-koeln.de/ "Projektwebseite") in der USB vor Ort und auch auf der Webseite eine Umfrage zur Orientierung im Gebäude durchgeführt, um Probleme und Potentiale in Bezug auf eine AR-Navigations-App auszuloten. .2024 ormat: html lainstitute: USB fng: EN/DE toc: true ---
+
+```         
+<!-- Setting the Library up with different packages -->
+```
+
+```{r}
+#| echo: false
+#| eval: true
+#| warning: false
+#| label: setup
+
+library("tidyverse")
+library("forcats")
+library("dplyr")
+library("ggplot2")
+
+```
+
+## Daten
+
+Die Daten werden eingelesen. Es gibt zunächst jeweils einen Datensatz für die Online-Umfrage und für die Vor-Ort-Umfrage. CSV Dateien für die Freitext Antworten werden hier auch eingelesen.
+
+```         
+<!-- Adding .csv files from Web and Vor Ort survey results as the data frame plus the free text responses. Also added code to replace missing values with "NA" -->
+```
+
+```{r}
+#| label: einlesen
+#| echo: false
+
+df_ort<-read.csv("data/UmfrageVorOrt_Codes_results-survey842393.csv", header = TRUE, sep = ",", dec = ".", na.strings=c("","NA"))
+
+df_web<-read.csv("data/UmfrageWeb_Codes_results-survey344515.csv", header = TRUE, sep = ",", dec = ".", na.strings=c("","NA"))
+
+G01Q15_freetext<-read.csv("data/G01Q15_Free_Text_Answers.csv")
+
+G03Q10_c<-read.csv("data/G03Q10_compiled_umlaut.csv",sep=";" )
+
+G04Q16_c<-read.csv("data/G04Q16_compiled.csv",sep=";" )
+
+
+```
+
+```         
+<!-- Adding new variable "Quelle" for graph depiction -->
+```
+
+```{r}
+#| label: mutate_source
+#| echo: false
+
+df_ort<-df_ort %>% 
+  mutate(Quelle = "Vor Ort")
+
+df_web<- df_web %>%
+  mutate(Quelle = "Im Netz")
+```
+
+Es haben `r nrow(df_ort)` Nutzende vor Ort und `r nrow(df_web)` im Netz teilgenommen, insgesamt `r nrow(df_ort) + nrow(df_web)`. Die Umfrage wurde auf Deutsch und auf Englisch angeboten. Insgesamt haben vor Ort `r nrow(df_ort %>% filter(startlanguage == "en"))` und im Netz `r nrow(df_web %>% filter(startlanguage == "en"))` Teilnehmende die Umfrage auf Englisch bearbeitet.
+
+Nicht alle Umfragen wurden beendet, `r nrow(df_ort %>% filter(lastpage == "15"))` wurden vor Ort und `r nrow(df_web %>% filter(lastpage == "16"))` wurden im Netz komplett beendet. Es werden auch Antworten aus Umfragen mit ausgewertet, die nicht bis zum Schluss ausgefüllt wurden.
+
+### Vor-Ort-Umfrage
+
+Die Roh-Daten sehen für die Vor-Ort-Umfrage wie folgt aus.
+
+`r knitr::kable(head(df_ort), caption ="Vor Ort")`
+
+### Im-Netz-Umfrage
+
+Die Roh-Daten sehen für die Im-Netz-Umfrage wie folgt aus.
+
+`r knitr::kable(head(df_ort), caption ="Im Netz")`
+
+## Struktur der Umfragen
+
+Die Umfrage vor Ort und die Umfrage im Netz umfassen überwiegend die gleichen Fragen, in einigen Punkten unterscheiden sie sich jedoch.
+
+\`\`\`\`
+
+### Data Dictionary Vor-Ort:
+
+| Question ID | Description                        | Data Type   | Value Labels                                                  | Missing Values |
+|---------------|---------------|---------------|---------------|---------------|
+| G01Q01      | Wie oft da gewesen?                | Categorical | 1 = "Neu oder zum ersten Mal hier", 4 = "Noch nie da gewesen" | N/A            |
+| G01Q02      | Nutzertyp (Studierender, Extern..) | Categorical | 1 = "Studierende", 2 = "Promovierende", ...                   | NA             |
+
+### Data Dictionary Im-Netz:
+
+| Question ID | Description                        | Data Type   | Value Labels                                                  | Missing Values |
+|---------------|---------------|---------------|---------------|---------------|
+| G01Q01      | Wie oft da gewesen?                | Categorical | 1 = "Neu oder zum ersten Mal hier", 4 = "Noch nie da gewesen" | N/A            |
+| G01Q02      | Nutzertyp (Studierender, Extern..) | Categorical | 1 = "Studierende", 2 = "Promovierende", ...                   | NA             |
+
+## Datenaufbereitung
+
+```         
+<!-- Each dataset (Vor Ort and Web) are merged through their common columns and combined under the dataframe "df_merged" -->
+```
+
+```{r}
+#|label: datsets merge
+
+
+common_cols <- intersect(names(df_ort), names(df_web))
+df_ort_gemein <- df_ort %>% select(all_of(common_cols))
+df_web_gemein <- df_web %>% select(all_of(common_cols))
+
+df_merged <- bind_rows(df_ort_gemein, df_web_gemein)
+
+
+
+```
+
+```         
+<!-- Removing final dot in column names in df_merged -->
+```
+
+```{r}
+
+#| label: column name editing
+
+colnames(df_merged)[10] = "G01Q06.SQ001"
+colnames(df_merged)[11] = "G01Q06.SQ002"
+colnames(df_merged)[12] = "G01Q06.SQ009"
+colnames(df_merged)[13] = "G01Q06.SQ003"
+colnames(df_merged)[14] = "G01Q06.SQ004"
+colnames(df_merged)[15] = "G01Q06.SQ010"
+colnames(df_merged)[16] = "G01Q06.SQ005"
+colnames(df_merged)[17] = "G01Q06.SQ008"
+colnames(df_merged)[20] = "G02Q11.SQ001"
+colnames(df_merged)[21] = "G02Q11.SQ002"
+colnames(df_merged)[22] = "G02Q11.SQ003"
+colnames(df_merged)[23] = "G02Q11.SQ009"
+colnames(df_merged)[24] = "G02Q11.SQ004"
+colnames(df_merged)[25] = "G02Q11.SQ010"
+colnames(df_merged)[26] = "G02Q11.SQ005"
+colnames(df_merged)[27] = "G02Q11.SQ007"
+colnames(df_merged)[28] = "G02Q11.SQ008"
+colnames(df_merged)[31] = "G03Q10.o1"
+colnames(df_merged)[32] = "G03Q10.o2"
+colnames(df_merged)[33] = "G03Q10.o3"
+colnames(df_merged)[34] = "G03Q10.o4"
+colnames(df_merged)[35] = "G03Q10.o5"
+colnames(df_merged)[36] = "G03Q10.o6"
+colnames(df_merged)[37] = "G03Q10.o7"
+colnames(df_merged)[38] = "G03Q10.o8"
+colnames(df_merged)[39] = "G04Q14.SQ001"
+colnames(df_merged)[40] = "G04Q14.SQ002"
+colnames(df_merged)[41] = "G04Q14.SQ003"
+colnames(df_merged)[42] = "G04Q14.SQ004"
+colnames(df_merged)[43] = "G04Q14.SQ005"
+colnames(df_merged)[47] = "G06Q20.SQ001"
+colnames(df_merged)[48] = "G06Q20.SQ002"
+colnames(df_merged)[49] = "G06Q20.SQ003"
+colnames(df_merged)[50] = "G06Q20.SQ005"
+
+
+```
+
+```         
+<!-- Counting the NAs in each column -->
+```
+
+```{r}
+#| echo: FALSE
+#| label: count NAs
+ 
+na_counts_base <- colSums(is.na(df_merged))
+print(na_counts_base)
+
+```
+
+## Auswertung
+
+### Nutzendengruppen nach Rolle
+
+Die Verteilung der Nutzendengruppe ist im folgenden Plot zu sehen, wobei die Studierenden mit xxxadd_code_to_get_number Teilnehmenden die größte Gruppe darstellt.
+
+```         
+<!-- Graph depicting the user groups over both web and in-person surveys: G01Q02  -->
+```
+
+```{r}
+#| label: plot_nutzergruppen_G01Q02
+#| echo: false
+df_merged%>%
+  filter(!is.na(G01Q02))%>%
+  mutate(G01Q02= factor(G01Q02))%>%
+  ggplot(aes(x = fct_relevel(G01Q02, "Studierende*r", "Promovend*in", "Mitarbeiter*in, Professor*in, etc.", "Externe"), y = after_stat(count)))+
+  geom_bar(position = "dodge", fill = "#ea564f")+
+  theme_minimal()+
+  labs(title="Nutzergruppen (G01Q02)", x = "Gruppe", y ="Anzahl")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+
+```
+
+### Nutzendengruppen nach Rolle Web vs Vorort
+
+Dieser Plot zeigt die Verteilung der Nutzergruppen nach Rolle und danach, ob sie an der Vorort oder der Web-Umfrage teilgenommen haben. Wie klar ersichtlich ist, hat die überwiegende Mehrheit der Studierenden an der Vorort-Umfrage teilgenommen, während die Mitarbeitenden größtenteils die Web-Umfrage gemacht haben. 
+
+```         
+<!-- Graph depicting which user groups took part in the web vs in-person survey: G01Q02-->
+```
+
+```{r}
+#| label: plot_nutzergruppen_web_vs_vorort_G01Q02
+#| echo: false
+
+df_merged%>%
+  filter(!is.na(G01Q02))%>%
+  mutate(G01Q02 = factor(G01Q02))%>%
+  ggplot(aes(x = fct_relevel(G01Q02, "Studierende*r", "Promovend*in", "Mitarbeiter*in, Professor*in, etc.", "Externe"), fill = Quelle ))+
+  geom_bar(position = "dodge")+
+  scale_fill_manual(values = c("#ea564f", "#f4aaa7"))+
+  theme_minimal()+
+  labs(title="Nutzergruppen, Web vs. vor Ort (G01Q02)", x = "Nutzergruppe", y = "Anzahl")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+```
+### Service-Nutzung nach Nutzergruppe
+
+In der Umfrage wurden die Nutzergruppen zur Häufigkeit der Nutzung einzelner Services befragt. Der abgebildete Plot unten zeigt die Häufigkeit der Benutzung der Einzelarbeitsplätzen nach Nutzergruppe.
+```         
+<!-- Graph depicting the frequency of usage of single workspaces by user group from merged dataset. Showing colour scheme with uniblau, türkis, and koral: G01Q06.SQ003-->
+```
+
+```{r}
+
+#| label: plot_nutzergruppen_einzelarbeitsplätze_colour_scheme_1_G01Q06.SQ003
+#| echo: false
+
+df_merged%>%
+  
+  filter(G01Q06.SQ003 != "" & G01Q02 != "")%>%
+  filter(!is.na(G01Q06.SQ003) & !is.na(G01Q02))%>%
+  mutate(G01Q02 = factor(G01Q02))%>%
+  ggplot(aes(x=G01Q06.SQ003, fill = G01Q02))+
+  geom_bar(position = position_dodge2 (width = 4, preserve = "single"))+
+  scale_fill_manual(values = c("#005176", "#009dcc","#ea564f", "#7fa8ba"))+
+  theme_minimal()+
+  labs(title="Einzelarbeitsplätze, je nach Nutzergruppe (G01Q06.SQ003)", x = "Häufigkeit der Benutzung von Einzelarbeitsplätzen", y = "Anzahl", fill='Nutzergruppe')+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+  scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# !TODO: Maybe a dogded version might be better, try out and decide
+
+# !TODO: have the same ordering of groups in the table as well, not sure how to do that, but maybe you will find out :)
+
+df_contingency <- df_merged %>%
+  filter(`G01Q06.SQ003` != "" & `G01Q02` != "")
+
+
+knitr::kable(table(df_contingency$`G01Q06.SQ003`, df_contingency$`G01Q02`))
+
+```
+
+```         
+<!-- Same graph but showing colour option in grades of coral-->
+```
+
+```{r}
+#| label: plot_nutzergruppen_einzelarbeitsplätze_colour_scheme_2_G01Q06.SQ003
+#| echo: false
+
+df_merged%>%
+
+  filter(G01Q06.SQ003 != "" & G01Q02 != "")%>%
+  filter(!is.na(G01Q06.SQ003) & !is.na(G01Q02))%>%
+  mutate(G01Q02 = factor(G01Q02))%>%
+  ggplot(aes(x=G01Q06.SQ003, fill = G01Q02))+
+  geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+  scale_fill_manual(values =  c("#ea564f", "#ee7772","#f29995", "#f6bbb8"))+
+  theme_minimal()+
+  labs(title="Einzelarbeitsplätze, je nach Nutzergruppe (G01Q06.SQ003)", y ="Anzahl", x= "Häufigkeit der Benutzung von Einzelarbeitsplätzen", fill= "Nutzergruppe")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+  scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+
+  
+```
+
+Wie die obige Grafik zeigt, waren die überwiegende Mehrheit der Befragten in der Umfrage Studierende, und die Zahlen der anderen Nutzergruppen sind nebensächlich. Daher ist es sinnvoll, die verschiedenen anderen Nutzergruppen zusammenzufassen und sie direkt mit den Studierenden zu vergleichen.
+
+<!-- Since the majority of survey participants were Studis this table shows how many of each user group there is, and then how many Studis vs the "rest": G01Q02 -->
+
+```{r}
+#| label: table_nutzergruppen_merged_G01Q02
+#| echo: false
+
+count(df_merged, G01Q02)
+df_merged <- df_merged %>% 
+  mutate(G01Q02_re = if_else(G01Q02 %in% c("Promovend*in", "Mitarbeiter*in, Professor*in, etc.", "Externe"), "Rest", G01Q02))
+count(df_merged, G01Q02_re)
+```
+
+<!-- Made new dataframe from 'df_merged" with two user groups, "Studis" and "Rest"; a combination of Promovierendem Mitarbeiter, and Externe. -->
+
+```{r}
+
+#| label: merge_rest
+#| echo: false
+
+
+XX <- df_merged
+XX$newGroup <- ifelse( XX$G01Q02 =="Studierende*r", "Studierende*r", "Rest")
+```
+
+Die folgenden Diagramme veranschaulichen die Service-Nutzung nach Nutzergruppen, unterteilt in die neu gebildete Gruppe "Rest"(z.B. Mitarbeitende, Promovierende etc.) und die "Studis" (Studierende).
+
+#### Einzelarbeitsplätze
+
+<!-- Graph showing Studis vs Rest usage of Einzelarbeitsplätze: G01Q06.SQ003 -->
+
+```{r}
+
+#| label: plot_studis_rest_einzelarbeitsplätze_G01Q06.SQ003
+#| echo: false
+
+
+ggplot(XX, aes(x=G01Q06.SQ003, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Einzelarbeitsplätze, Studis vs Rest (G01Q06.SQ003)", y ="Anzahl", x= "Häufigkeit der Benutzung von Einzelarbeitsplätzen", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+```
+#### Buchausleihe
+<!-- Graph showing Studis vs Rest usage of Buchausleihe G01Q06.SQ001 -->
+
+```{r}
+
+#| label: plot_studis_rest_buchausleihe_G01Q06.SQ001
+#| echo: false
+
+ggplot(XX, aes(x=G01Q06.SQ001, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Buchausleihe (Ausleihe/Rückgabe), Studis vs Rest (G01Q06.SQ001)", y ="Anzahl", x= "Häufigkeit der Benutzung von Buchausleihe", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+```
+#### Gruppenarbeitsplätze
+<!-- Graph showing Studis vs Rest usage of Gruppenarbeitsplätze: G01Q06.SQ004 -->
+
+```{r}
+#| label: plot_studis_rest_gruppenarbeitsplätze_G01Q06.SQ004
+#| echo: false
+
+ggplot(XX, aes(x=G01Q06.SQ004, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Gruppenarbeitsplätze, Studis vs Rest (G01Q06.SQ004)", y ="Anzahl", x= "Häufigkeit der Benutzung von Gruppenarbeitsplätze", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Auskunft und Beratung (Infotheke)
+<!-- Graph showing Studis vs Rest usage of Infotheke: G01Q06.SQ010 -->
+
+```{r}
+#| label: plot_studis_rest_infotheke_G01Q06.SQ010
+#| echo: false
+
+ggplot(XX, aes(x=G01Q06.SQ010, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Auskunft und Beratung (Infotheke), Studis vs Rest (G01Q06.SQ010)", y ="Anzahl", x= "Häufigkeit der Benutzung von der Infotheke", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Soziales
+<!-- Graph showing Studis vs Rest usage of socialisation: G01Q06.SQ005 -->
+
+```{r}
+#| label: plot_studis_rest_sozial_G01Q06.SQ005
+#| echo: false
+
+ggplot(XX, aes(x=G01Q06.SQ005, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Soziales: Kaffee trinken, Leute treffen, Studis vs Rest (G01Q06.SQ005)", y ="Anzahl", x= "Häufigkeit der Benutzung füe sozialen Zwecken", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Seminarräume
+<!-- Graph showing Studis vs Rest usage of Seminarräume: G01Q06.SQ006 -->
+
+```{r}
+#| label: plot_studi_rest_seminarräume_G01Q06.SQ006
+#| echo: false
+
+ggplot(XX, aes(x=G01Q06.SQ006., fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Seminarräume, Studis vs Rest(G01Q02.SQ006)", y ="Anzahl", x= "Häufigkeit der Benutzung den Seminarräume", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Erfolg beim Service Benutzung
+
+<!-- Graph showing how successful participants were with using the services of the library: G02Q07 -->
+
+```{r}
+#| label: plot_studi_rest_erfolg_service_G02Q07
+#| echo: false
+
+ggplot(XX, aes(x=G02Q07, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Grad des Erfolgs beim Service Benutzung (G02Q07)", y ="Anzahl", x= "Grad des Erfolgs", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Voller Erfolg", "Vieles aber nicht alles geschafft", "Wenige Erfolge", "Keine Erfolge"))
+```
+<!-- New data frame to reshape data for G02Q11 done with facet wrap, perhaps different visualisation? Can't edit labels -->
+
+```{r}
+
+#| label: facet_wrap
+#| echo: false
+
+
+XXX <- reshape2::melt(id.var="id", df_merged[, c("id", "G02Q11.SQ001", 
+"G02Q11.SQ002", 
+"G02Q11.SQ003", 
+"G02Q11.SQ009",
+"G02Q11.SQ004",
+"G02Q11.SQ010",
+"G02Q11.SQ005",
+"G02Q11.SQ007",
+"G02Q11.SQ008")
+
+])
+
+ggplot(data = XXX, aes(x = value )) + 
+geom_bar(stat = "count", position = "dodge") +
+facet_wrap( vars(variable) , scales = "free") 
+
+```
+
+
+
+
+<!-- Code to count how many entries in each field and used to make the new data frame: G03Q10 -->
+
+
+```{r}
+
+#| label: count_G03Q10
+#| echo: false
+
+count(df_merged, G03Q10.o1)
+count(df_merged, G03Q10.o2)
+count(df_merged, G03Q10.o3)
+count(df_merged, G03Q10.o4)
+count(df_merged, G03Q10.o5)
+count(df_merged, G03Q10.o6)
+count(df_merged, G03Q10.o7)
+```
+
+### Weg zum Service 
+Dieser Plot zeigt, wie Teilnehmer den Weg zu einem gesuchten Service gefunden haben
+
+<!-- Graph showing how people found their way to the sought services (New data frame created due to recording errors in the original data frame): G03Q10 -->
+
+```{r}
+
+#| label: plot_weg_zum_service
+#| echo: false
+
+weg<- ggplot(G03Q10_c, aes(x=G03Q10))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"),  fill = "#ea564f")+
+    theme_minimal()+
+    labs(title="Weg zum Service gefunden (G03Q10)", y ="Anzahl", x= "Antwort")+
+    scale_x_discrete(limits = c("Selbst ausprobieren und Suchen (Lagepläne, Beschilderung, etc.)", "Kommiliton*innen oder andere gefragt", "Webseite der USB", "Bib-Personal/Auskunft", "USB-Führung", "Erstiveranstaltung", "Nicht gefunden"))
+
+weg + coord_flip()
+```
+### Probleme und Schwierigkeiten
+
+Diese Grafiken zeigen, wo Studierende und der ‚Rest‘ Probleme bei der USB hatten
+
+#### Orientierung
+<!-- Graph showing how people many people had issues with- orientation: G02Q11.SQ001 -->
+
+```{r}
+
+#| label: plot_studi_rest_probleme_orientierung_G02Q11.SQ001
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ001, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Orientierung (G02Q11.SQ001)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Buchausleihe
+<!-- Graph showing how people many people had issues with- book lending: G02Q11.SQ002 -->
+
+```{r}
+#| label: plot_studi_rest_probleme_buchausleihe/einsicht_G02Q11.SQ002
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ002, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Buchausleihe/Einsicht (G02Q11.SQ002)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Freien Arbeitsplatz
+<!-- Graph showing how people many people had issues with- finding free working spaces: G02Q11.SQ003 -->
+
+```{r}
+#| label: plot_studi_rest_probleme_freien_arbeitsplatz_finden_G02Q11.SQ003
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ003, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Freien Arbeitsplatz finden (G02Q11.SQ003)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Technisches
+<!-- Graph showing how people many people had issues with- technical: G02Q11.SQ009 -->
+
+```{r}
+#| label: plot_studi_rest__probleme_technisches_G02Q11.SQ009
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ009, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Technisches: Automaten, Geräte, Wlan, etc. (G02Q11.SQ009)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Barrierefreiheit
+<!-- Graph showing how people many people had issues with- accesccability: G02Q11.SQ004 -->
+
+```{r}
+#| label: plot_studi_rest_probleme_barrierefreiheit_G02Q11.SQ004
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ004, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Barrierefreiheit (G02Q11.SQ004)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Unverfügbarket von Personal oder Auskunft 
+<!-- Graph showing how people many people had issues with- unavailability of staff: G02Q11.SQ010 -->
+
+```{r}
+#| label: plot_studi_rest_probleme_unverfügbarkeit_auskunft_personal_G02Q11.SQ010
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ010, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Auskunft oder Personal nicht verfügbar (G02Q11.SQ010)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Benutzerkonto
+<!-- Graph showing how people many people had issues with- user acounts: G02Q11.SQ005 -->
+
+```{r}
+#| label: plot_studi_rest_probleme_benutzerkonto_G02Q11.SQ005
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ005, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Benutzerkonto (G02Q11.SQ007)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Zugriff auf E-Medien
+<!-- Graph showing how people many people had issues with- access to electronic media: G02Q11.SQ007 -->
+
+```{r}
+#| label: plot_studi_rest_probleme_zugriff_auf_e-medien_G02Q11.SQ007
+#| echo: false
+
+
+ggplot(XX, aes(x=G02Q11.SQ007., fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Zugriff auf E-Medien (G02Q11.SQ007)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+```
+#### Angaben bei "Anderes"
+
+Der folgenden Plot zeigt, wo Befragte in der Kategorie ‚Anderes‘ eine Freitextantwort eingegeben haben, bei der mehr als drei gleiche Nennungen vorkamen.
+<!-- Graph showing free text answers for questions "Da Sie "Anderes" in der Frage zuvor angegeben haben: Wobei treffen Sie sonst noch häufig auf Probleme oder Schwierigkeiten?" with above 3 entries (Note a new DF was created for this) -->
+
+```{r}
+#| label: plot_G01Q15_free_text
+#| echo: false
+
+count(G01Q15_freetext, G01Q15)
+
+ggplot(G01Q15_freetext, aes(x=G01Q15))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"),  fill = "#ea564f")+
+    theme_minimal()+
+    labs(title="Anderes bei Probleme oder Schwierigkeiten? (G01Q15)", y ="Anzahl", x= "Antwort bei Anderes")+
+    scale_x_discrete(limits = c("Steckdosen", "Arbeitsplätze", "WLAN", "Temperatur", "Lautstärke", "Beleuchtung"))
+
+```
+
+
+### Infomations Quelle Wichtigkeit
+
+Die folgenden Grafiken zeigen wie wichtig die Quelle ist von Informationen für Studierenden und "Rest".
+
+#### Persönlich 
+<!-- Graph showing the importance of sources of information. Source personal: G04Q14.SQ001  -->
+
+```{r}
+#| label: plot_studi_rest_wichtigkeit_info_persönlich_G04Q14.SQ001
+#| echo: false
+
+
+ggplot(XX, aes(x=G04Q14.SQ001, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Persönlich (z.b Auskunft, Führung) (G04Q14.SQ001)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+```
+#### Webseite
+<!-- Graph showing the importance of sources of information sources- website: G04Q14.SQ001  -->
+
+```{r}
+#| label: plot_studi_rest_wichtigkeit_info_webseite_G04Q14.SQ002
+#| echo: false
+
+
+ggplot(XX, aes(x=G04Q14.SQ002, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Webseite (G04Q14.SQ002)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+```
+#### Beschilderung
+
+<!-- Graph showing the importance of sources of information sources- signage: G04Q14.SQ003 -->
+
+```{r}
+#| label: plot_studi_rest_wichtigkeit_info_beschilderung_G04Q14.SQ003
+#| echo: false
+
+
+ggplot(XX, aes(x=G04Q14.SQ003, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Beschilderung (G04Q14.SQ003)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+```
+#### Analog
+
+<!-- Graph showing the importance of sources of information sources- analogue: G04Q14.SQ001  -->
+
+```{r}
+#| label: plot_studi_rest_wichtigkeit_info_analog_G04Q14.SQ004
+#| echo: false
+
+
+ggplot(XX, aes(x=G04Q14.SQ004, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Analog; Papier, Flyer etc. (G04Q14.SQ004)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+```
+#### Mobile App
+
+<!-- Graph showing the importance of sources of information sources- signage: G04Q14.SQ003 -->
+
+```{r}
+#| label: plot_studi_rest_wichtigkeit_info_mobile_app_G04Q14.SQ005
+#| echo: false
+
+
+ggplot(XX, aes(x=G04Q14.SQ005, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Neue zusätzliche Infoquelle; Mobile App (G04Q14.SQ005)", y ="Anzahl", x= "Grad", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+```
+### Erfahrung mit AR (Augmented Reality)
+
+Diese Grafiken Zeigen wie viel Erfahrung und Vorkenntnisse Teilnehmer haben mit AR.
+
+#### AR App Erfahrung
+
+<!-- Graph showing whether users have prior experience with AR apps: G06Q16 -->
+
+```{r}
+#| label: plot_studi_rest_AR_app_nutzung_erfahrung_G06Q16
+#| echo: false
+
+
+ggplot(XX, aes(x=G06Q16, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+App 
+    labs(title="Erfahrung mit AR App? (G06Q16)", y ="Anzahl", x= "", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Ja", "Nein"))
+
+```
+#### AR App Downloaden?
+
+<!-- Graph showing whether users would be prepared to download an AR app: G06Q17 -->
+
+```{r}
+#| label: plot_studi_rest_AR_app_downloaden_G06Q17
+#| echo: false
+
+
+ggplot(XX, aes(x=G06Q17, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Bereitschaft AR App zu download? (G06Q17)", y ="Anzahl", x= "", fill= "Nutzergruppe")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Ja", "Nein"))
+
+```
+### Vorstellung von Apps Funktionen 
+
+Diese Grafik zeigt die Freitextangaben dazu, wo sich die Teilnehmer die Funktionen der App vorstellen können.
+
+<!-- Free text answers compiled and entered into a new data frame in order to visualise graph  -->
+```{r}
+
+#| label: plot_G04Q16_free_text
+#| echo: false
+
+count(G04Q16_c, G04Q16)
+
+ggplot(G04Q16_c, aes(x=G04Q16))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"),  fill = "#ea564f")+
+    theme_minimal()+
+    labs(title="Vorstellung von Funktionen der App (G04Q16)", y ="Anzahl", x= "Antwort bei Anderes")+
+    scale_x_discrete(limits = c("Arbeitsplätze Auslastung", "Buchung Arbeitsplätze", "WLAN", "Buchausleihe", "Mobile UC-Card"))
+
+```
+### Anal

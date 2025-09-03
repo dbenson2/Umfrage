@@ -1,0 +1,1232 @@
+---
+title: "Auswertung der Nutzendenstudie AR-App in der USB"
+author: "Dacia Benson"
+date: today
+institute: Universitäts- und Stadtbibliothek Köln
+lang: de
+format: pdf
+toc: true
+mainfont: "Arial"
+monofont: "Arial"
+---
+
+## Einleitung
+
+Im Wintersemester 2023/24 wurde im Rahmen des Projekts [Virtueller Campus](https://virtueller-campus.uni-koeln.de/ "Projektwebseite") – sowohl vor Ort als auch Online – eine Umfrage zur Orientierung im Gebäude der Universitäts- und Stadtbibliothek (USB) der Universität zu Köln durchgeführt. Ziel war es zum einen Probleme und Potenziale im Hinblick auf eine AR-Navigations-App zu identifizieren und zum anderen die verschiedenen Nutzendengruppen besser zu verstehen.
+
+
+```{r}
+#| echo: false
+#| eval: true
+#| warning: false
+#| label: setup
+#| toc: true
+
+# Setting the Library up with different package
+# install following packages before running the script!
+
+library("tidyverse") # Installed
+library("forcats") # Installed
+library("dplyr") # Installed
+library("ggplot2") # Installed
+library("xpectr") # Installed
+library("kableExtra")
+library("tinytex") # Installed
+library("usethis")
+
+setwd("C:/Users/benson/Documents/Umfrage/Umfrage")
+
+#opts_knit$set(root.dir = "C:/Users/benson/Documents/Umfrage/Umfrage") #setting up WD
+
+
+```
+
+```{r}
+
+
+```
+
+
+```{r}
+#| label: einlesen
+#| echo: false
+
+
+# Adding .csv files from Web and Vor Ort survey results as the data frame plus the free text responses. Also added code to replace missing values with "NA"
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+setwd("C:/Users/benson/Documents/Umfrage/Umfrage")
+
+df_ort<-read.csv("UmfrageVorOrt_Codes_results-survey842393.csv", header = TRUE, sep = ",", dec = ".", na.strings=c("","NA"))
+
+df_web<-read.csv("UmfrageWeb_Codes_results-survey344515.csv", header = TRUE, sep = ",", dec = ".", na.strings=c("","NA"))
+
+G01Q15_freetext<-read.csv("G01Q15_Free_Text_Answers.csv")
+
+G03Q10_c<-read.csv("G03Q10_compiled_umlaut.csv",sep=";" )
+
+G04Q16_c<-read.csv("G04Q16_compiled.csv",sep=";" )
+
+dd_web<-read.csv("dd_web_r.csv",sep=";" )
+
+dd_vorort<-read.csv("dd_vorort_r.csv",sep=";" )
+
+tagesbesucher<-read.csv("Besucher_20231201-20240131_truncated.csv",sep=";" )
+
+ar_anderes<-read.csv("G04Q16_table.csv",sep=";" )
+
+G03Q10_nutzergruppen<-read.csv("G03Q10_nutzergruppen.csv",sep=";" )
+
+
+options(warn = oldw)
+
+```
+## Ziel und Aufbau der Umfrage
+
+Mit dieser Umfrage wurden mehrere Ziele verfolgt. Es wurde versucht die Nutzenden generell besser zu verstehen, die verschiedenen bereits bekannten Probleme zu quantifizieren und diese somit auch den Orientierungsproblemen allgemein gegenüber zu stellen. Zeil des Projekts ist die Verbesserung der Qualität der Nutzungsbedingungen der Universität, mit Fokus auf Orientierung und Barriefreiheit. Im Projektantrag wurde eine Bedarfserhebung eingeplant welche hiermit umgesetzt werden soll.
+
+Damit einhergehend sollte der Erfahrungsstand der Nutzenden im Umgang mit Augmented Reality (AR) untersucht und deren Bereitschaft zur Nutzung einer entsprechenden App erforscht werden. Anhand der Ergebnisse sollen sinnvolle Funktionen für die geplante Mobile App identifiziert werden (darunter auch AR-basierte Indoornavigation) und deren potenzielle Wirksamkeit bei der Verbesserung der Orientierung bewertet werden.
+
+Entsprechend ist die Umfrage in fünf Blöcke gegliedert; Nutzendengruppen, Erfolg & Probleme, Orientierung vor Ort, Informationsquellen & Erwartungen sowie Hypothetische AR-App.
+Die erhobenen Daten wurden analysiert und die Ergebnisse grafisch aufbereitet. Die Umfrage ist folgendermaßen gegliedert:
+
+- Nutzendengruppen 
+
+- Erfolg & Probleme
+
+- Orientierung vor Ort
+
+- Informationsquellen & Erwartungen
+
+- Hypothetische AR-App
+
+**Nutzendengruppen:** Hier wurde quantifiziert wie viele Nutzende der USB unter die bereits bekannten Statusgruppen fallen.
+
+**Erfolg & Probleme:** Die Befragten geben hier ein, wo sie Schwierigkeiten und Erfolg haben bei der Nutzung der Services.
+
+**Orientierung vor Ort:**  Hier wird gezielt nach Orientierungsproblemen und üblichen Lösungsansätzen gefragt.
+
+**Informationsquellen & Erwartungen:** Die Analyse der verwendeten Informationskanäle(z. B. Webseite, Bibliothekspersonal, Flyer) zeigt deren jeweilige Bedeutung für die Orientierung, nach Einschätzung der Nutzenden.
+
+**Hypothetische AR-App:**  Im letzten Abschnitt wurde das allgemeine Erfahrungsniveau der Teilnehmenden im Umgang mit Augmented Reality sowie deren Bereitschaft zur Nutzung einer AR-App untersucht. 
+
+
+
+## Datenerhebung
+
+Die Datenerhebung erfolgte sowohl Online, als auch vor Ort in der USB im Zeitraum von Dezember 2023 bis Januar 2024.
+
+In diesem Zeitraum zählte die USB durchschnittlich etwa 3.000 Besuchende pro Tag (@tbl-tages-besucher).
+
+Projektmitarbeitende sprachen die Besuchenden im Eingangsbereich gezielt an und luden zur Teilnahme ein. Die Online-Umfrage wurde über die Social-Media-Kanäle der Universität beworben.
+
+Die Umfrage wurde mit dem Tool [LimeSurvey](https://www.limesurvey.org/) umgesetzt und konnte sowohl im Browser als auch mobil beantwortet werden.
+
+Es haben `r nrow(df_ort)` Nutzende vor Ort und `r nrow(df_web)` im Netz teilgenommen, insgesamt `r nrow(df_ort) + nrow(df_web)`. Die Umfrage wurde auf Deutsch und auf Englisch angeboten. Insgesamt haben vor Ort `r nrow(df_ort %>% filter(startlanguage == "en"))` und im Netz `r nrow(df_web %>% filter(startlanguage == "en"))` Teilnehmende die Umfrage auf Englisch bearbeitet.
+
+Nicht alle Umfragen wurden beendet. `r nrow(df_ort %>% filter(lastpage == "15"))` wurden vor Ort und `r nrow(df_web %>% filter(lastpage == "16"))` wurden im Netz komplett beendet. Es werden auch Antworten aus Umfragen mit ausgewertet, die nicht bis zum Schluss ausgefüllt wurden.
+
+Eine erhöhte Abbruchquote wurde schon am Ende des ersten Blocks festgestellt. Hier tauchen erstmals 
+reflektierende Fragen anstelle von direkten, kategorialen Fragen auf. Konkret wird gefragt, welche Services der Bibliothek wie häufig genutzt werden. Dies könnte darauf hindeuten, dass die Teilnehmenden das aus verschiedenen Gründen das Interesse oder die Konzentration verloren hatten und deshalb nicht weiter teilnehmen wollten. Denkbar wäre, dass die Aufstellung im Eingangsbereich der Bibliothek dazu beigetragen hat, weil die vorbeigehenden Nutzenden beschäftigt oder in Eile waren.
+
+## Daten
+
+Die Mehrheit der insgesamt 30 Fragen war kategorialer Natur, ergänzt durch vier Freitextfragen und zwei binäre Entscheidungsfragen. 
+
+Die Antworten der Online- und der Vor-Ort-Umfrage wurden in zwei separate Datensätze eingelesen. Für bestimmte Auswertungen wurden diese zusammengeführt, um einen umfassenden Überblick zu erhalten.
+
+```{r}
+#| label: mutate_source
+#| echo: false
+
+# Adding new variable "Quelle" for graph depiction
+
+df_ort<-df_ort %>% 
+  mutate(Quelle = "Vor Ort")
+
+df_web<- df_web %>%
+  mutate(Quelle = "Im Netz")
+
+
+```
+
+### Data Dictionaries
+
+Die Struktur der Umfragen mit dem Fragentext, Fragetyp sowie den Antwortmöglichkeiten der Vor-Ort Umfrage (@tbl-dd-web) und Netz-Umfrage (@tbl-dd-vorort-test) sind hier dargestellt im Anhang zu finden.
+
+
+
+## Datenaufbereitung
+
+Weil die Antwortdaten aus [LimeSurvey](https://www.limesurvey.org/) in zwei separate Datensätze aufgeteilt sind, mussten sie unter dem Namen „df_merged“ zusammengeführt werden. Die Fragen waren größtenteils deckungsgleich. Bei den wenigen Ausnahmen in der Online Umfrage handelt es sich um Fragen, die auch nur dort vorkamen, sodass keine Zusammenführung stattfand.
+
+Fehlende Werte aus dem zusammengeführten Datasätz wurden bei der Auswertung nicht berücksichtigt und aus den endgültigen Grafiken ausgeschlossen.
+
+Die Freitextantworten wurden in Themengruppen zusammengefasst und konnten dadurch mit ausgewertet werden. 
+
+
+```{r}
+#| label: datsets merge
+#| echo: false
+
+# Each dataset (Vor Ort and Web) are merged through their common columns and combined under the dataframe "df_merged"
+
+common_cols <- intersect(names(df_ort), names(df_web))
+df_ort_gemein <- df_ort %>% select(all_of(common_cols))
+df_web_gemein <- df_web %>% select(all_of(common_cols))
+
+df_merged <- bind_rows(df_ort_gemein, df_web_gemein)
+
+```
+
+```{r}
+#| label: column-name-editing
+#| echo: false
+
+# Removing the final "." from these column names
+
+colnames(df_merged)[10] = "G01Q06.SQ001"
+colnames(df_merged)[11] = "G01Q06.SQ002"
+colnames(df_merged)[12] = "G01Q06.SQ009"
+colnames(df_merged)[13] = "G01Q06.SQ003"
+colnames(df_merged)[14] = "G01Q06.SQ004"
+colnames(df_merged)[15] = "G01Q06.SQ010"
+colnames(df_merged)[16] = "G01Q06.SQ005"
+colnames(df_merged)[17] = "G01Q06.SQ008"
+colnames(df_merged)[20] = "G02Q11.SQ001"
+colnames(df_merged)[21] = "G02Q11.SQ002"
+colnames(df_merged)[22] = "G02Q11.SQ003"
+colnames(df_merged)[23] = "G02Q11.SQ009"
+colnames(df_merged)[24] = "G02Q11.SQ004"
+colnames(df_merged)[25] = "G02Q11.SQ010"
+colnames(df_merged)[26] = "G02Q11.SQ005"
+colnames(df_merged)[27] = "G02Q11.SQ007"
+colnames(df_merged)[28] = "G02Q11.SQ008"
+colnames(df_merged)[31] = "G03Q10.o1"
+colnames(df_merged)[32] = "G03Q10.o2"
+colnames(df_merged)[33] = "G03Q10.o3"
+colnames(df_merged)[34] = "G03Q10.o4"
+colnames(df_merged)[35] = "G03Q10.o5"
+colnames(df_merged)[36] = "G03Q10.o6"
+colnames(df_merged)[37] = "G03Q10.o7"
+colnames(df_merged)[38] = "G03Q10.o8"
+colnames(df_merged)[39] = "G04Q14.SQ001"
+colnames(df_merged)[40] = "G04Q14.SQ002"
+colnames(df_merged)[41] = "G04Q14.SQ003"
+colnames(df_merged)[42] = "G04Q14.SQ004"
+colnames(df_merged)[43] = "G04Q14.SQ005"
+colnames(df_merged)[47] = "G06Q20.SQ001"
+colnames(df_merged)[48] = "G06Q20.SQ002"
+colnames(df_merged)[49] = "G06Q20.SQ003"
+colnames(df_merged)[50] = "G06Q20.SQ005"
+
+
+# Changing Status Group name
+
+colnames(df_web)[9] = "Statusgruppe"
+colnames(df_ort)[9] = "Statusgruppe"
+colnames(df_merged)[9] = "Statusgruppe"
+
+# Changing when the last visit was 
+
+colnames(df_merged)[8] = "Erfahrung"
+
+# Changing Col name for AR Anderes
+
+colnames(ar_anderes)[1] = "Andere_AR_Funktionen"
+```
+
+## Auswertung
+
+Die CSV Dateien von [LimeSurvey](https://www.limesurvey.org/) wurden dann in dem Programm R Studio eingelesen, bearbeitet so dass sie kompatilable mit dem verschiedenen Packages von R studio waren. Beispielsweise mussten Felder ohne Eingabe ausgefiltert werden und Spaltennamen unbenannt werden mussten damit sie als Beschiftungen der Diagramme verständlich waren. 
+
+### Nutzendengruppen nach Statusgruppe 
+
+Die Verteilung der Nutzendengruppen ist in der folgenden Tabelle (@tbl-nutzergruppen_merged_G01Q02) zu sehen, wobei die Studierenden mit `r nrow(df_merged %>% filter(Statusgruppe  == "Studierende*r"))` Teilnehmenden die größte Gruppe darstellt. Zur Zielgruppe der Umfrage zählten alle Nutzenden der USB. Die voraus bereits bekannten Gruppen sind Studierende, Mitarbeitende, Promovierende sowie externe Nutzende der USB.
+
+
+```{r}
+#| label: data_clean_up
+#| echo: false
+
+df_merged[df_merged=="Studierende*r"] <- "Studierende"
+df_merged[df_merged=="Mitarbeiter*in, Professor*in, etc."] <- "Mitarbeitende, Professur, etc."
+df_merged[df_merged=="Promovend*in"] <- "Promovierende"
+```
+
+
+```{r}
+#| label: tbl-nutzergruppen_merged_G01Q02
+#| echo: false
+
+# Since the majority of survey participants were Studis, this table shows how many of each user group there is, and then how many Studis vs. the "andere": G01Q02
+
+tab_merged <- count(df_merged, Statusgruppe )
+
+df_merged <- df_merged %>% 
+  mutate(Statusgruppe_Andere = if_else(Statusgruppe  %in% c("Promovierende", "Mitarbeitende, Professur, etc.", "Externe"), "Andere", Statusgruppe ))
+
+#tab_studi_Andere <- count(df_merged, Statusgruppe _re)
+
+tab_merged %>%
+  knitr::kable(caption = "Nutzendengruppen der Umfrage")
+
+#tab_studi_Andere %>%
+  #knitr::kable(caption = "Anzahl Studierende*r vs. Andere")
+
+tab_web <- count(df_web, Statusgruppe )
+tab_ort <- count (df_ort, Statusgruppe )
+```
+
+```{r}
+#| label: tbl-nutzergruppen_count_G01Q02
+#| echo: false
+
+#tab_web <- count(df_web, Statusgruppe)
+#tab_ort <- count(df_ort, Statusgruppe)
+
+#tab_web %>%
+  #knitr::kable(caption = "Web")
+
+#tab_ort %>%
+  #knitr::kable(caption = "Vor Ort")
+
+```
+
+
+#### Nutzendengruppen nach Statusgruppe Web vs. Vor Ort
+
+Diese Grafik (@fig-nutzergruppen_web_vs_vorort_G01Q02) zeigt die Verteilung der Nutzendengruppen nach Statusgruppe und danach, ob sie an der Vor-Ort- oder der Web-Umfrage teilgenommen haben.
+Dabei wird deutlich, dass die überwiegende Mehrheit der Studierenden nahm an der Vor-Ort-Umfrage teil, während die Mitarbeitenden größtenteils an der Web-Umfrage beteiligt waren.
+
+```{r}
+#| label: fig-nutzergruppen_web_vs_vorort_G01Q02
+#| echo: false
+
+# Graph depicting which user groups took part in the web vs. in-person survey: G01Q02
+
+df_merged%>%
+  filter(!is.na(Statusgruppe ))%>%
+  mutate(Statusgruppe  = factor(Statusgruppe ))%>%
+  ggplot(aes(x = fct_relevel(Statusgruppe , "Studierende", "Promovierende", "Mitarbeitende, Professur, etc.", "Externe"), fill = Quelle ))+
+  geom_bar(position = "dodge")+
+  scale_fill_manual(values = c("#ea564f", "#f4aaa7"))+
+  theme_minimal()+
+  labs(title="Nutzendengruppen, Web vs. vor Ort (Statusgruppe)", x = "Nutzendengruppen", y = "Anzahl")+
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+
+```
+{{< pagebreak >}}
+
+
+Angesichts der deutlich höheren Beteiligung von Studierenden wurden die übrigen Nutzendengruppen zu einer gemeinsamen Kategorie zusammengefasst. Dies ermöglicht einen klareren Direktvergleich zwischen Studierenden und allen anderen Gruppen.
+<!--(@tbl-studis_andere) -->
+```{r}
+#| label: tbl-studis_andere
+#| echo: false
+
+
+tab_studi_andere <- count(df_merged, Statusgruppe_Andere)
+tab_studi_andere %>%
+  knitr::kable(caption = "Anzahl Studierende vs. Andere")
+
+```
+
+Von den insgesamt 318 befragten Studierenden nahmen 259 vor Ort und 59 Online teil. In der Online Umfrage war der Anteil der Mitarbeitenden anteilig höher als vor Ort (23 Personen).
+
+
+```{r}
+#| label: merge_andere
+#| echo: false
+
+
+XX <- df_merged
+XX$newGroup <- ifelse( XX$Statusgruppe  =="Studierende", "Studierende", "Andere")
+
+#  Made new dataframe from 'df_merged" with two user groups, "Studis" and "Andere"; a combination of Promovierendem, Mitarbeiter, and Externe
+```
+
+
+```{r}
+#| label: rename_web
+#| echo: false
+
+
+
+df_web[df_web=="Studierende*r"] <- "Studierende"
+df_web[df_web=="Mitarbeiter*in, Professor*in, etc."] <- "Mitarbeitende, Professur, etc."
+df_web[df_web=="Promovend*in"] <- "Promovierende"
+```
+
+
+```{r}
+#| label: merge_web_G01Q03
+#| echo: false
+
+
+XYY <- df_web
+XYY$newGroup2 <- ifelse( XYY$Statusgruppe =="Studierende", "Studierende", "Andere")
+
+#  Made new dataframe from 'df_merged" with two user groups, "Studierende" and "Andere"; a combination of Promovierendem Mitarbeiter, and Externe
+```
+
+#### Letzer Besuch
+
+Die Frage nach dem Zeitpunkt des letzten Besuchs in der USB wurde ausschließlich den Teilnehmenden der Web-Umfrage gestellt (@fig-studis_andere_letzer_besuch_G01Q03).
+```{r}
+#| label: fig-studis_andere_letzer_besuch_G01Q03
+#| echo: false
+
+
+oldw <- getOption("warn")
+options(warn = -1)
+ ggplot(XYY, aes(x=G01Q03, fill = newGroup2 ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Letzer Besuch, Studierende vs. Andere  (G01Q03)", y ="Anzahl", x= "Letzer Besuch", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Heute", "Kürzlich, diesen Monat", "Etwa 1-6 Monate", "mehr als 6 Monate")) 
+
+options(warn = oldw)
+
+
+```
+
+Studierende hatten die Universitäts- und Stadtbibliothek (USB) in der Regel häufiger bzw. zuletzt kürzlich besucht, während bei Mitarbeitenden der letzte Besuch häufiger länger als sechs Monate zurücklag.
+
+### Service-Nutzung nach Nutzendengruppen
+
+
+Die USB bietet ihren Nutzenden verschiedene Dienstleistungen an. Die folgenden Diagramme (@fig-studis_andere_einzelarbeitsplaeze_G01Q06.SQ003 - @fig-studi_andere_seminarraeume_G01Q06.SQ006) veranschaulichen die Service-Nutzung nach Nutzendengruppen, unterteilt in die abgeleitete Gruppe "Andere" (z.B. Mitarbeitende, Promovierende etc.) und Studierende. Bei jeder Überschrift steht die entsprechende Fragenummer, wie im Data Dictionary erläutert.
+
+#### Einzelarbeitsplätze
+
+Einzelarbeitsplätze sind Arbeitsbereiche, in denen Nutzende leise und selbstständig arbeiten können. Einige dieser Plätze sind mit Steckdosen ausgestattet, viele jedoch nicht. Die Einzelarbeitsplätze befinden sich in verschiedenen Lesesälen. Wie die Ergebnisse zeigen (@fig-studis_andere_einzelarbeitsplaeze_G01Q06.SQ003), werden diese Arbeitsplätze überwiegend von Studierenden genutzt. Bei den Anderen ist die Tendenz umgekehrt, implizierend, dass diese eben nicht vor Ort in der USB arbeiten.
+```{r}
+#| label: fig-studis_andere_einzelarbeitsplaeze_G01Q06.SQ003
+#| echo: false
+
+
+oldw <- getOption("warn")
+options(warn = -1)
+ ggplot(XX, aes(x=G01Q06.SQ003, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Nutzung: Einzelarbeitsplätze (G01Q06.SQ003)", y ="Anzahl", x= "Häufigkeit der Benutzung von Einzelarbeitsplätzen", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig")) 
+
+options(warn = oldw)
+
+
+# Graph showing Studis vs. Andere usage of Einzelarbeitsplätze: G01Q06.SQ003
+```
+
+#### Buchausleihe
+
+Nur wenige Nutzende verwenden die USB für die Ausleihe von Büchern. Andere nutzen diesen Service jedoch anteilig häufiger als Studierende (@fig-studis_andere_buchausleihe_G01Q06.SQ001).
+```{r}
+#| label: fig-studis_andere_buchausleihe_G01Q06.SQ001
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G01Q06.SQ001, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Buchausleihe (Ausleihe/Rückgabe), Studierende vs. Andere (G01Q06.SQ001)", y ="Anzahl", x= "Häufigkeit der Benutzung von Buchausleihe", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+options(warn = oldw)
+# Graph showing Studis vs. Andere usage of Buchausleihe G01Q06.SQ001
+```
+
+#### Gruppenarbeitsplätze
+
+Die Gruppenarbeitsplätze befinden sich im Erdgeschoss und folgen einem offenen Konzept für kollaboratives Arbeiten. Sie sind mit großen Sofas sowie Gruppentischen ausgestattet, die über Bildschirme und Steckdosen verfügen. Aufgrund des offenen Konzepts, werden die Plätze auch als Einzelarbeitsplätze oder für soziale Treffen genutzt (@fig-studis_andere_gruppenarbeitsplaetze_G01Q06.SQ004). Der Großteil der Studierenden gab an, die Gruppenarbeitsplätze "nie", "selten" oder "manchmal" zu benutzen. Die Anderen haben die Gruppenarbeitsplätze meistens "nie" benutzt.
+```{r}
+#| label: fig-studis_andere_gruppenarbeitsplaetze_G01Q06.SQ004
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G01Q06.SQ004, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Gruppenarbeitsplätze, Studierende vs. Andere (G01Q06.SQ004)", y ="Anzahl", x= "Häufigkeit der Benutzung von Gruppenarbeitsplätzen", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+options(warn = oldw)
+
+# Graph showing Studis vs. Andere usage of Gruppenarbeitsplätze: G01Q06.SQ00
+```
+
+{{< pagebreak >}}
+
+#### Auskunft und Beratung (Infotheke)
+
+Die Infotheke befand sich, zur Zeit der Umfrage, im ersten Obergeschoss und diente als Anlaufstelle für allgemeine Fragen sowie für kompliziertere Rechercheprobleme. Sie wurde "manchmal" bis "selten" von Studierenden genutzt (@fig-studis_andere_infotheke_G01Q06.SQ010). Die überwiegende Anzahl der Befragten haben "nie","selten" oder "manchmal" angegeben.
+```{r}
+#| label: fig-studis_andere_infotheke_G01Q06.SQ010
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+ggplot(XX, aes(x=G01Q06.SQ010, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Nutzung: Auskunft und Beratung (G01Q06.SQ010)", y ="Anzahl", x= "Häufigkeit der Benutzung von der Infotheke", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing Studis vs. Andere usage of Infotheke: G01Q06.SQ010
+```
+
+#### Soziales
+
+Im Erdgeschoss befindet sich eine Kaffeebar, an der Getränke und kleine Speisen angeboten werden. Viele Studierende nutzen diese Gelegenheit, um Bekannte in der USB zu treffen und sich auszutauschen (@fig-studis_andere_sozial_G01Q06.SQ005).
+```{r}
+#| label: fig-studis_andere_sozial_G01Q06.SQ005
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G01Q06.SQ005, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Nutzung: Soziales (G01Q06.SQ005)", y ="Anzahl", x= "Häufigkeit der Benutzung für soziale Zwecke", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing Studis vs. Andere usage of socialisation: G01Q06.SQ005
+```
+
+#### Kopierer/Scanner
+
+In der USB befindet sich im ersten Obergeschoss ein Kopier- und Scanraum; ein weiteres Gerät steht im zweiten Obergeschoss zur Verfügung. Dieser Service wird von beiden Gruppen nur "selten" genutzt (@fig-studis_andere_kopierer_G01Q06.SQ005).
+```{r}
+#| label: fig-studis_andere_kopierer_G01Q06.SQ005
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G01Q06.SQ008, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Nutzung: Kopierer/Scanner (G01Q06[SQ008])", y ="Anzahl", x= "Häufigkeit der Benutzung von Kopierer und Scanner", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+options(warn = oldw)
+
+```
+
+
+#### Seminarräume
+
+Die Seminarräume der USB befinden sich im dritten und vierten Obergeschoss im Verwaltungsgebäude nebenan und sind über den Haupteingang nicht zu erreichen. Sie werden üblicherweise von Nutzenden aufgesucht, die dort ein Seminar besuchen (Studierende). (@fig-studi_andere_seminarraeume_G01Q06.SQ006).
+```{r}
+#| label: fig-studi_andere_seminarraeume_G01Q06.SQ006
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G01Q06.SQ006., fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Nutzung: Seminarräume (G01Q02.SQ006)", y ="Anzahl", x= "Häufigkeit der Benutzung den Seminarräume", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing Studis vs. Andere usage of Seminarräume: G01Q06.SQ006
+```
+
+#### Erfolg beim Benutzen der Services
+
+Diese Frage (@fig-studi_Andere_erfolg_service_G02Q07) bittet die Teilnehmer nach einer relativen Einstufung ihres Erfolgs bei der Nutzung der Bibliothek. Die Meisten gaben an vieles oder alles geschafft zu haben.
+```{r}
+#| label: fig-studi_Andere_erfolg_service_G02Q07
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q07, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Grad des Erfolgs bei der Service Benutzung (G02Q07)", y ="Anzahl", x= "Grad des Erfolgs", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Voller Erfolg", "Vieles aber nicht alles geschafft", "Wenige Erfolge", "Keine Erfolge"))
+# Graph showing how successful participants were with using the services of the library: G02Q07
+```
+
+#### Zusammenfassung von Service-Nutzung nach Statusgruppe
+
+Aus den oben abgebildeten Grafiken (@fig-studis_andere_einzelarbeitsplaeze_G01Q06.SQ003 - @fig-studi_Andere_erfolg_service_G02Q07) ist ersichtlich, dass manche Services häufiger in Anspruch genommen werden als die Anderen.
+Die Einzelarbeitsplätze sind besonders stark von Studierenden belegt. Darüber hinaus wird die USB sowohl von Mitarbeitenden als auch von Studierenden gerne für soziale Zwecke genutzt.
+Die Gruppe Andere zeigen zudem eine anteilig stärkere Tendenz, den Service der Buchausleihe zu nutzen. Die meisten Teilnehmenden empfinden ihren Besuch als erfolgreich, schaffen jedoch nicht immer alles umzusetzen, was sie sich vorgenommen haben.
+
+#### Weg zum Service 
+
+Diese Frage (@fig-weg_zum_service_test) sollte aufzeigen, wie die Teilnehmenden den Weg zu einem gesuchten Service gefunden haben. Viele orientieren sich selbstständig durch "selbst ausprobieren und suchen". Ein Unterschied deutet sich aber zwischen Studierenden und Anderen an: Studierende gaben eher an, "Kommilitonen und andere" um Hilfe zu bitten, als die Gruppe Andere. Dafür hat letztere Gruppe anteilig häufiger direkt das Personal angefragt oder die Webseite konsultiert. 
+
+```{r}
+#| label: fig-weg_zum_service
+#| echo: false
+
+# ggplot(G03Q10_nutzergruppen, aes(x=G03Q10, fill = Nutzendengruppe))+ 
+#   geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+ 
+#   scale_fill_manual(values = c("#009dcc", "#ea564f"))+ 
+#   theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+#  theme_minimal()+ labs(title="Weg zum Service gefunden (G03Q10)", y ="Anzahl", x= "")+ 
+#   scale_x_discrete(limits = c("Selbst ausprobieren und Suchen", "Kommiliton*innen oder andere gefragt", "Webseite der USB", "Bib-Personal/Auskunft", #"USB-Führung", "Erstiveranstaltung", "Nicht gefunden"), guide = guide_axis(n.dodge = 7))
+```
+
+
+```{r}
+#| label: fig-weg_zum_service_test
+#| echo: false
+
+ggplot(G03Q10_nutzergruppen, aes(x = G03Q10, fill = Nutzendengruppe)) +
+  geom_bar(position = position_dodge2(width = 2.5, preserve = "single")) +
+  scale_fill_manual(values = c("#009dcc", "#ea564f")) +
+  theme_minimal() +
+  labs(
+    title = "Weg zum Service gefunden (G03Q10)",
+    y = "Anzahl",
+    x = ""
+  ) +
+  scale_x_discrete(
+    limits = c(
+      "Selbst ausprobieren und Suchen",
+      "Kommiliton*innen oder andere gefragt",
+      "Webseite der USB",
+      "Bib-Personal/Auskunft",
+      "USB-Führung",
+      "Erstiveranstaltung",
+      "Nicht gefunden"
+    )
+  ) +
+  theme(axis.text.x = element_text(angle = 45, hjust = 1))
+    #scale_x_discrete(limits = c("Selbst ausprobieren und Suchen", "Kommiliton*innen oder andere gefragt", "Webseite der USB", "Bib-Personal/Auskunft", #"USB-Führung", "Erstiveranstaltung", "Nicht gefunden"), guide = guide_axis(n.dodge = 7))
+
+```
+
+
+### Probleme und Schwierigkeiten
+
+Zur Ermittlung eines eventuellen Nachbesserungsbedarfs wurde gefragt, bei welchen Services Probleme auftraten (@fig-studi_andere_probleme_orientierung_G02Q11.SQ001 - @fig-G01Q15_free_text) . Dies ermöglicht auch eine quantitative Gegenüberstellung mit Orientierungsproblemen.
+
+#### Orientierung
+```{r}
+#| label: filter_studi_andere_probleme_buchausleihe
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+buchleihe_nie <- XX %>%
+filter(G02Q11.SQ001 == "Nie")
+
+```
+Orientierung ist einer der Schwerpunkte der Umfrage. Die untenstehende Grafik (@fig-studi_andere_probleme_orientierung_G02Q11.SQ001) zeigt, dass sowohl Studierende als auch Andere die Orientierung gelegentlich als herausfordernd einstufen. Obwohl deutlich wird, dass Orientierung für beide Gruppen ein Anliegen darstellt, ist es im weiteren sinnvoller, Erstnutzende von erfahrenen Nutzenden zu unterscheiden. 
+```{r}
+#| label: fig-studi_andere_probleme_orientierung_G02Q11.SQ001
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ001, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Orientierung (G02Q11.SQ001)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing how people many people had issues with- orientation: G02Q11.SQ001
+
+```
+In der Umfrage gaben die Befragten an, wie viel Erfahrung sie bereits mit der USB haben. Sie konnten sich einer von drei Kategorien zuordnen: „Neu (oder zum ersten Mal hier)“, „Ein paar Mal da gewesen", "noch nie da gewesen“ und „Erfahren, regelmäßige Nutzung“. Die ersten drei Antwortmöglichkeiten wurden zusammengefasst und als „Unerfahren“ neu definiert.
+
+Wie die untenstehende Tabelle (@tbl-erst_nutzer_probleme_orientierung_G02Q11.SQ001) zeigt, gibt es deutlich mehr „Erfahrene“ als „Unerfahrene“ Teilnehmende. Obwohl die Mehrheit als erfahren gilt, wählten beide Gruppen in gleicher Anzahl die Option "häufig" bei Orientierungsschwierigkeiten. 
+Dies verdeutlicht, dass Orientierung stets ein wichtiges Thema bei Nutzung der Bibliothek darstellt (@fig-erst_nutzer_probleme_orientierung_G02Q11.SQ001).
+```{r}
+#| label: tbl-erst_nutzer_probleme_orientierung_G02Q11.SQ001
+#| echo: false
+
+df_merged <- df_merged %>% 
+mutate(Erfahrung_Neu_Gruppe = if_else(Erfahrung %in% c("Neu (oder zum ersten Mal hier)", "Ein paar Mal da gewesen", "Noch nie da gewesen"), "Unerfahren", Erfahrung))
+
+erst_nutzer <- count(df_merged, Erfahrung_Neu_Gruppe)
+
+erst_nutzer %>%
+knitr::kable(caption = "Unerfahrene Nutzende / Erfahrene Nutzende")
+
+XY <- df_merged
+XY$newGroup1 <- ifelse( XY$Erfahrung_Neu_Gruppe =="Unerfahren", "Unerfahren", "Erfahren, regelmäßige Nutzung")
+
+
+```
+
+```{r}
+#| label: fig-erst_nutzer_probleme_orientierung_G02Q11.SQ001
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XY, aes(x=G02Q11.SQ001, fill = newGroup1 ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Orientierung (G02Q11.SQ001)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen Erfahrung")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+     scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+```
+
+
+#### Buchausleihe
+
+Nur wenige Studierende sowie Andere haben Probleme bei der Buchausleihe. Diese treten, wenn überhaupt, nur „selten“ oder „manchmal“ auf (@fig-studi_andere_probleme_buchausleihe_einsicht_G02Q11.SQ002).
+```{r}
+#| label: fig-studi_andere_probleme_buchausleihe_einsicht_G02Q11.SQ002
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ002, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Buchausleihe/Einsicht (G02Q11.SQ002)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing how people many people had issues with- book lending: G02Q11.SQ002
+```
+
+#### Freie Arbeitsplätze
+
+Studierende gaben an, sehr häufig Schwierigkeiten bei der Suche nach einem Arbeitsplatz zu haben (@fig-studi_andere_probleme_freien_arbeitsplatz_finden_G02Q11.SQ003). Andere sind von diesem Problem seltener betroffen, was den Angaben bei der Nutzung der Einzel- und Gruppenarbeitsplätze zu entsprechen scheint. 
+```{r}
+#| label: fig-studi_andere_probleme_freien_arbeitsplatz_finden_G02Q11.SQ003
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ003, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Arbeitsplatz finden (G02Q11.SQ003)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing how people many people had issues with- finding free working spaces: G02Q11.SQ003
+```
+
+#### Technisches
+
+Die Nutzung des WLANs zählte schon vor der Umfrage zu den bekannteren Problemen in der USB, doch gab es auch zum Zeitraum der Umfrage erneut technische Probleme  (@fig-studi_andere__probleme_technisches_G02Q11.SQ009). Daher ist möglicherweise die Anzahl der Nennungen „häufig“ oder „sehr häufig“ in diesem Bereich unverhältnismäßig hoch und nicht zwangsläufig auf die anderen typischen Bibliotheksservices, wie die diversen Automaten, zurück zu führen.
+```{r}
+#| label: fig-studi_andere__probleme_technisches_G02Q11.SQ009
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ009, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Technisches (G02Q11.SQ009)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+#  Graph showing how people many people had issues with- technical: G02Q11.SQ009
+```
+
+#### Barrierefreiheit
+
+Barrierefreiheit betrifft sowohl Studierende als auch Andere nur in geringem Maße. Vermutlich, weil der Anteil an Personen mit körperlichen Beeinträchtigungen niedrig ist (@fig-studi_andere_probleme_barrierefreiheit_G02Q11.SQ004).
+```{r}
+#| label: fig-studi_andere_probleme_barrierefreiheit_G02Q11.SQ004
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ004, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Barrierefreiheit (G02Q11.SQ004)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing how people many people had issues with- accesccability: G02Q11.SQ004
+```
+
+#### Mangelnde Verfügbarkeit von Personal oder Auskunft 
+
+Studierende und Andere gaben nur selten an, Probleme mit der Verfügbarkeit von Personal oder mit dem Erhalt von Auskünften zu haben (@fig-studi_andere_probleme_unverfuegbarkeit_auskunft_personal_G02Q11.SQ010).
+```{r}
+#| label: fig-studi_andere_probleme_unverfuegbarkeit_auskunft_personal_G02Q11.SQ010
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ010, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: keine Auskunft/kein Personal verfügbar (G02Q11.SQ010)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing how people many people had issues with- unavailability of staff: G02Q11.SQ010
+```
+
+#### Benutzer\*innenkonto
+
+Probleme mit dem Benutzerkonto treten nur selten auf (@fig-studi_andere_probleme_benutzerkonto_G02Q11.SQ005).
+```{r}
+#| label: fig-studi_andere_probleme_benutzerkonto_G02Q11.SQ005
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ005, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Benutzer*innenkonto (G02Q11.SQ007)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+#  Graph showing how people many people had issues with- user acounts: G02Q11.SQ005
+```
+
+#### Zugriff auf E-Medien
+
+Probleme beim Zugriff auf E-Medien betreffen Studierende meist "nie". Allerdings ist der Anteil Studierender, die "manchmal" oder "häufig" wählten, etwas höher als Schwierigkeiten bei der Buchausleihe (@fig-studi_andere_probleme_zugriff_auf_e-medien_G02Q11.SQ007). Die Gruppe Andere hat ausgeglichen alle Optionen gewählt, von "nie" bis "sehr häufig". 
+```{r}
+#| label: fig-studi_andere_probleme_zugriff_auf_e-medien_G02Q11.SQ007
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G02Q11.SQ007, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Schwierigkeiten bei: Zugriff auf E-Medien (G02Q11.SQ007)", y ="Anzahl", x= "Grad", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Nie", "Selten", "Manchmal", "Häufig", "Sehr häufig"))
+
+# Graph showing how people many people had issues with- access to electronic media: G02Q11.SQ007
+```
+
+#### Angaben bei Schwierigkeiten "Anderes"
+
+Diese Frage erlaubte Freitextantworten, um auch Problemfelder zu untersuchen, die nicht in den Multiple-Choice-Optionen abdeckt waren. Folgende Grafik zeigt (@fig-G01Q15_free_text), in welchen Fällen Befragte in der Kategorie „Anderes“ eine Freitextantwort eingegeben haben und deren Thema (bzw. Kategorie) mindestens drei Mal aufkam.
+Die am häufigsten genannten Probleme betreffen die Verfügbarkeit von Steckdosen und Arbeitsplätzen.
+In der USB ist die Mehrheit der Arbeitsplätze noch nicht mit Steckdosen ausgestattet (ca. 300 von 800). Dies ist ein häufig geäußertes Anliegen der Studierenden, da viele von ihnen auf die Nutzung von Laptops angewiesen sind. Auch das WLAN wurde vielfach als Problem genannt. Wie bereits erwähnt, kam es zum Zeitpunkt der Umfrage zu technischen Störungen in der USB, die den WLAN-Zugang beeinträchtigten.
+Allerdings beziehen sich diese Antworten auf bauliche Probleme, die bekannt sind und aus verschiedenen Gründen nicht einfach zu beheben sind. Die Orientierung im Gebäude taucht hier jedoch nicht als Freitext-Antwort auf. 
+
+```{r}
+#| label: fig-G01Q15_free_text
+#| echo: false
+
+#count(G01Q15_freetext, G01Q15)
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(G01Q15_freetext, aes(x=G01Q15))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"),  fill = "#ea564f")+
+    theme_minimal()+
+    labs(title="Anderes bei Probleme oder Schwierigkeiten? (G01Q15)", y ="Anzahl", x= "Antwort bei Anderes")+
+    scale_x_discrete(limits = c("Steckdosen", "Arbeitsplätze", "WLAN", "Temperatur", "Lautstärke", "Beleuchtung"))
+
+# Graph showing free text answers for questions "Da Sie "Anderes" in der Frage zuvor angegeben haben: Wobei treffen Sie sonst noch häufig auf Probleme oder Schwierigkeiten?" with above 3 entries (Note a new DF was created for this)
+```
+#### Zusammenfassung Orientierung: 
+
+Die oben gezeigten Grafiken (@fig-studi_andere_probleme_orientierung_G02Q11.SQ001 - @fig-G01Q15_free_text) ) veranschaulichen, in welchen Bereichen Nutzende der USB die größten Schwierigkeiten haben. Besonders häufig wird die Orientierung für „unerfahrene“ Nutzende als Problem genannt. Auch die Verfügbarkeit freier Arbeitsplätze stellt ein häufiges Problem dar, insbesondere für Studierende. Zudem wird der Zugriff auf E-Medien von vielen Studierenden als schwierig empfunden. Die Themen WLAN und technische Probleme wurden möglicherweise unverhältnismäßig oft genannt, da es zum Zeitpunkt der Umfrage aktuelle Störungen im WLAN der USB gab. 
+
+### Wichtigkeit unterschiedlicher Informationsquellen
+
+Die folgenden Grafiken (@fig-studi_andere_wichtigkeit_info_persoenlich_G04Q14.SQ001 - @fig-studi_andere_wichtigkeit_info_mobile_app_G04Q14.SQ005) zeigen, wie wichtig die jeweilige Informationsquelle für Studierende und die übrigen Befragten („Andere“) ist.
+Wir können diese Informationen nutzen, um einzuschätzen, welche Kanäle für die Verbreitung von Informationen bevorzugt werden.
+
+#### Persönlich 
+
+Sowohl Studierende als auch Andere halten Informationen, die direkt vom Personal kommen, für wichtig (@fig-studi_andere_wichtigkeit_info_persoenlich_G04Q14.SQ001). 
+```{r}
+#| label: fig-studi_andere_wichtigkeit_info_persoenlich_G04Q14.SQ001
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G04Q14.SQ001, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Persönlich (G04Q14.SQ001)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    #scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+    scale_x_discrete(limits = c("Unwichtig", "Weniger wichtig", "Wichtig", "Sehr wichtig"))
+# Graph showing the importance of sources of information. Source personal: G04Q14.SQ001
+```
+
+#### Webseite
+
+Auch Informationen von der USB-Website werden sogar noch häufiger als "sehr wichtig" angegeben. Die Website ist jederzeit abrufbar und stellt umfangreiche Informationen bereit. (@fig-studi_andere_wichtigkeit_info_webseite_G04Q14.SQ002).
+```{r}
+#| label: fig-studi_andere_wichtigkeit_info_webseite_G04Q14.SQ002
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G04Q14.SQ002, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Webseite (G04Q14.SQ002)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    #scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+    scale_x_discrete(limits = c("Unwichtig", "Weniger wichtig", "Wichtig", "Sehr wichtig"))
+# Graph showing the importance of sources of information sources- website: G04Q14.SQ001
+```
+ {{< pagebreak >}}
+ 
+#### Beschilderung
+
+Auch die Beschilderung ist für alle Befragten sehr wichtig, da sie vor Ort die Orientierung ermöglichen (@fig-studi_andere_wichtigkeit_info_beschilderung_G04Q14.SQ003). 
+```{r}
+#| label: fig-studi_andere_wichtigkeit_info_beschilderung_G04Q14.SQ003
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G04Q14.SQ003, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Beschilderung (G04Q14.SQ003)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    #scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+    scale_x_discrete(limits = c("Unwichtig", "Weniger wichtig", "Wichtig", "Sehr wichtig"))
+
+# Graph showing the importance of sources of information sources- signage: G04Q14.SQ003
+```
+
+
+#### Papierbasierte Infomationsquellen
+
+Informationen die auf Papier vermittelt werden, wie Broschüren, Flyern und Aushänge werden von vielen Befragten als unwichtig eingeschätzt (@fig-studi_andere_wichtigkeit_info_papier_G04Q14.SQ004). Da diese Informationen statisch sind, können sie bei Änderungen nicht stets auf dem neuesten Stand gehalten werden. Außerdem, hat die USB schon seit einiger Zeit Informationsmaterial auf Papier reduziert.
+```{r}
+#| label: fig-studi_andere_wichtigkeit_info_papier_G04Q14.SQ004
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G04Q14.SQ004, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Papier Material (G04Q14.SQ004)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    #scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+    scale_x_discrete(limits = c("Unwichtig", "Weniger wichtig", "Wichtig", "Sehr wichtig"))
+# Graph showing the importance of sources of information sources- analogue: G04Q14.SQ001
+```
+
+#### Mobile App
+
+Obwohl viele eine mögliche Mobile App als „weniger wichtig“ oder „unwichtig“ bewerten, ist das Interesse daran dennoch deutlich größer als an anderen Kanälen wie Papier oder persönlichen Kontakten (@fig-studi_andere_wichtigkeit_info_mobile_app_G04Q14.SQ005). Das weist auf Potenzial für eine zukünftige Nutzung hin.
+```{r}
+#| label: fig-studi_andere_wichtigkeit_info_mobile_app_G04Q14.SQ005
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G04Q14.SQ005, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Info Quelle Wichtigkeit: Mobile App (G04Q14.SQ005)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    #scale_x_discrete(limits = c("Sehr wichtig", "Wichtig", "Weniger wichtig", "Unwichtig"))
+    scale_x_discrete(limits = c("Unwichtig", "Weniger wichtig", "Wichtig", "Sehr wichtig"))
+# Graph showing the importance of sources of information sources- signage: G04Q14.SQ003
+```
+#### Zusammenfassung Informationsquellen
+
+Laut den Befragten sind die Webseite der USB und die Beschilderung die wichtigsten Informationsquellen. Papierbasierte Quellen werden hingegen als weniger wichtig eingestuft, jedoch zeigen die Teilnehmenden ein gewisses potenzielles Interesse an einer mobilen App.
+
+### Erfahrung mit AR (Augmented Reality)
+
+In diesem Teil der Umfrage geht es um die Erfahrung, Vorkenntnisse und Offenheit der Nutzenden in Bezug auf AR.
+
+#### AR App Erfahrung
+
+Offenbar sind ähnlich viele Teilnehmende erfahren wie unerfahren im Umgang mit AR-Apps (@fig-studi_andere_AR_app_nutzung_erfahrung_G06Q16). Etwas mehr Personen geben an, keine Erfahrung damit zu haben.
+```{r}
+#| label: fig-studi_andere_AR_app_nutzung_erfahrung_G06Q16
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G06Q16, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+ 
+    labs(title="Erfahrung mit AR App? (G06Q16)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Ja", "Nein"))
+
+# Graph showing whether users have prior experience with AR apps: G06Q16
+```
+
+#### Downloadbereitschaft für eine AR-App
+
+Studierende sind eher bereit, eine AR-App herunterzuladen. "Andere" sind etwas weniger geneigt, zeigen aber dennoch Interesse (@fig-studi_andere_AR_app_downloaden_G06Q17).
+```{r}
+#| label: fig-studi_andere_AR_app_downloaden_G06Q17
+#| echo: false
+
+oldw <- getOption("warn")
+options(warn = -1)
+
+ggplot(XX, aes(x=G06Q17, fill = newGroup ))+
+    geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"))+
+    scale_fill_manual(values =  c("#009dcc", "#ea564f"))+
+    theme_minimal()+
+    labs(title="Bereitschaft AR App zu download? (G06Q17)", y ="Anzahl", x= "", fill= "Nutzendengruppen")+
+    theme(axis.text.x = element_text(angle = 45, hjust = 1))+ 
+    scale_x_discrete(limits = c("Ja", "Nein"))
+
+# Graph showing whether users would be prepared to download an AR app: G06Q17
+```
+
+<!--  Keep jic   #### Vorstellung von Apps Funktionen 
+
+Diese Grafik zeigt die Freitextangaben dazu, wo sich die Teilnehmer die Funktionen der App vorstellen können. -->
+
+```{r}
+#| label: plot_G04Q16_free_text
+#| echo: false
+
+#count(G04Q16_c, G04Q16)
+
+#ggplot(G04Q16_c, aes(x=G04Q16))+
+    #geom_bar(position = position_dodge2 (width = 2.5, preserve = "single"),  fill = "#ea564f")+
+    #theme_minimal()+
+    #labs(title="Vorstellung von Funktionen der App (G04Q16)", y ="Anzahl", x= "Antwort bei Anderes")+
+    #scale_x_discrete(limits = c("Arbeitsplätze Auslastung", "Buchung Arbeitsplätze", "WLAN", "Buchausleihe", "Mobile UC-Card"))
+
+# Free text answers compiled and entered into a new data frame in order to visualise graph
+```
+
+#### Vorstellung der Funktionen einer AR-App
+
+Im Freitextbereich der Umfrage, in dem Teilnehmende ihre Vorstellungen zu möglichen Funktionen der mobilen App äußern konnten, wurde häufig der Wunsch nach einer Funktion im Zusammenhang mit Arbeitsplätzen genannt (@tbl-G04Q16_free_text_2).
+Viele wünschen sich die Möglichkeit, die aktuelle Auslastung der Arbeitsplätze einzusehen sowie freie Arbeitsplätze reservieren zu können. 
+```{r}
+#| label: tbl-G04Q16_free_text_2
+#| echo: false
+
+ar_tab<- count(ar_anderes, Andere_AR_Funktionen)
+ar_tab %>%
+  knitr::kable(caption = "Angaben unten 'Anderes'")
+
+
+```
+
+#### Zusammenfassung Erfahrung mit AR
+
+Eine knappe Mehrheit der Studierenden und Anderen haben keine Erfahrung mit AR-Apps. Dennoch sind viele bereit, eine solche App herunterzuladen. Die meistgewünschte Funktion einer mobilen App wäre, die Auslastung der Arbeitsplätze einzusehen und einen freien Arbeitsplatz zu reservieren. Insgesamt wird eine App für Studierende insbesondere dann sinnvoll, wenn sie die Möglichkeit bietet, Arbeitsplätze zu reservieren. Dazu hat die USB bereits zu Beginn des Sommersemesters 2025 eine separate Lösung mit der Buchungssoftware Anny umgesetzt. Die aktuelle Auslastung ist auch über die Bibliotheksapp abszulesen.
+
+
+
+## Interpretation und Zusammenfassung
+
+<!-- was bedeuten die Daten fürs Projekt, die App, was können wir an Infos hieraus ziehen? -->
+
+Die Antworten in der Umfrage veranschaulichen, welche Nutzendengruppen die verschiedenen Dienstleistungen und Angebote der USB wie häufig nutzen und wobei welche Probleme bestehen, insbesondere auch bei der Orientierung. Diese Erkenntnisse helfen dem Projekt "Virtueller Campus" bei der Produktentwicklung. Die Funktionalitäten der verschiedenen Produkte (UOC Maps, AR-App, 360° Tour, etc.) sollen sowohl die Orientierung als auch die Nutzung der Services der Bibliothek insbesondere für Studierende verbessern.
+
+<!-- Ressourcen? Planung? Hier ein Satz ergänzen?
+...gezielt zu planen und Angebote bedarfsgerecht weiterzuentwickeln. -->
+
+
+**Nutzendengruppen**
+
+Wie ausgeführt, haben sich die meisten Befragten als Studierende identifiziert (318 Personen). Die externen Nutzenden kamen auf 18, Mitarbeitende und Professor\*innen zusammen 26, und Promovierende 8. Somit sind die Studierenden die mit Abstand größte Gruppe, was aber nicht bedeutet, dass die Anliegen der sog. "Andere" außer Acht gelassen werden.
+
+**Service-Nutzung nach Nutzendengruppen**
+
+Die von Studierenden am häufigsten genutzten Angebote waren die Einzelarbeitsplätze und die USB als sozialer Treffpunkt. Mitarbeitende und andere Gruppen hingegen nutzten im Vergleich anteilig häufiger die Buchausleihe. Es ist prinzipiell möglich, dass Studierende andere Serviceangebote weniger in Anspruch nehmen, weil sie sie nicht kennen oder nicht finden. Wesentlich plausibler erscheint jedoch, dass durch den Digitalisierungsprozess und den leichteren Zugang zu elektonischen Lernmaterialien, der Bedarf an Buchausleihen insgesamt gesunken ist. 
+Diese Ergebnisse deuten darauf hin, dass sich die Ansprüche der größten Nutzendengruppe der USB, sprich Studierende, entscheidend gewandelt hat – von einer klassischen Ausleihbibliothek hin zu einem Ort, an dem Studierende sich sowohl treffen als auch zurückziehen und konzentriert arbeiten können.
+
+
+**Erfolg beim Benutzen der Services**
+
+Die meisten Befragten berichteten, dass ihr Besuch insgesamt erfolgreich war. Wenn sie etwas nicht direkt fanden, versuchten sie es selbst oder fragten andere Nutzende vor Ort. 
+
+**Probleme und Schwierigkeiten**
+
+Wenn man die Befragten in „Studierende“ und „Andere“ unterteilt, zeigen sich unterschiedliche Problembereiche. Studierende berichteten vor allem von Schwierigkeiten, einen freien Arbeitsplatz zu finden, sowie über technische Probleme. Diese technischen Probleme sind höchstwahrscheinlich auf die WLAN-Störungen zurückzuführen, die während des Befragungszeitraums auftraten. Die Anderen haben kein einzelnes heraustechendenes Problem gemeldet. Mit vernachlässigbarer Mehrheit gaben Andere an, Schwierigkeiten beim Zugriff auf E-Medien zu haben, wobei auch hier nochmals auf die insgesamt geringe und dadurch nicht unbedingt aussagekräftige Anzahl an Umfrageteilnehmenden dieser Gruppe hinzuweisen ist.
+<!-- Hier eventuell noch ein Satz zu bekannten Problem, die die externen häufig haben mit den Emedien? ->Michaela oder so fragen? -->
+
+Die USB verfügt über rund 800 Arbeitsplätze, davon sind aber nur etwa 300 mit Steckdosen ausgestattet. Angesichts von ca. 45.000 Studierenden an der Universität zu Köln, kam und kommt es, vor allem in Prüfungsphasen, regelmäßig zu voller Auslastung sämtlicher Arbeitsplätze, insbesondere derer mit Steckdosen. Auch aus Brandschutzgründen wird an solchen Tagen der Zugang für weitere Nutzende gesperrt. Durch die neue App "meineUSB", welche erst nach der Umfrage verfügbar war, können Nutzende heute zumindest die aktuelle Auslastung der Plätze insgesamt sehen. Zudem gibt es auch erst seit kurzem das Platzbuchungssystem Anny. Dadurch ist die Problematik der Arbeitsplatzverfügbarkeit bereits durch die USB selbst gemildert. Jedoch haben diese Ansätze keinen Bezug zu den Orientierungsproblemen und allen anderen Aspekten der Benutzung insgesamt.
+
+Die entsprechende Grafik (@fig-erst_nutzer_probleme_orientierung_G02Q11.SQ001) zeigt deutlich, dass Unerfahrene wesentlich häufiger Probleme mit der Orientierung haben. Das bestätigt die Hypothese, dass die Orientierung in der USB für neue oder seltene Nutzende herausfordernd ist und zusätzliche  Unterstützung bei der Orientierung, z.B. in der Form einer App, vielen helfen würde.
+
+**Wichtigkeit von Informationsquellen**
+
+Studierende, Mitarbeitende und andere Nutzendengruppen nannten ähnliche bevorzugte Informationsquellen. Sowohl die Beschilderung in der Bibliothek, als auch die Website wurden von beiden Gruppen als „wichtig“ oder „sehr wichtig“ bewertet. Gedruckte Materialien und die persönliche Beratung durch das Personal – die meist bei komplexeren Fragen wie Rechercheproblemen in Anspruch genommen wird, jedoch insgesamt seltener benötigt wird – spielten hingegen eine vergleichsweise geringere Rolle.
+
+**Erfahrung mit AR-App**
+
+Die Erfahrung der Befragten mit Augmented Reality (AR) im Allgemeinen war relativ ausgeglichen, mit einer nur leichten Mehrheit bei denjenigen ohne AR-Erfahrung. Obwohl eine knappe Mehrheit keine Erfahrung mit AR hat, wäre dennoch die Mehrheit der Befragten bereit, eine AR-App herunterzuladen. Die am häufigsten gewünschten Funktionen betreffen vor allem die Buchung von Arbeitsplätzen und die Anzeige der aktuellen Auslastung der Bibliothek in Echtzeit, wobei diese Funktionalitäten, wie oben erwähnt, bereits durch andere Produkte vor kurzem abgedeckt wurden. 
+<!-- Interessant wäre: Eine Integration ähnlicher Features in der Virtueller Campus App, basierend auf diesen Lösungen ist aber prinzipiell denkbar und wird ... erforscht? -->
+
+
+**Zusammenfassung**
+
+Diese Auswertung zeigt deutlich, dass Studierende die Hauptnutzendengruppe der USB sind. <!-- und ihre Bedürfnisse daher im zuerst Vordergrund stehen sollten... Wie würde Eli das sagen? -->. Die USB wird heute primär als Lern- und Sozialraum genutzt, während die klassischen Funktionen einer Bibliothek – insbesondere die Buchausleihe – weniger in Anspruch genommen werden. Die Befragten berichten, dass vor allem die Suche nach freien Arbeitsplätzen und die Orientierung vor Ort die größten Herausforderungen darstellen. Die Umfrageergebnisse deuten zudem darauf hin, dass Nutzende bereit wären, eine mobile AR-App herunterzuladen. Eine solche App sollte Funktionen zur besseren Orientierung, zur Arbeitsplatzbuchung sowie idealerweise eine Live-Auslastungsanzeige beinhalten, um die Nutzung der USB gezielt zu verbessern.
+
+
+
+## Anhang
+
+<!-- mehr zu den Daten, ggf. Datadictionaries, hier rein und hier erklären, oben dann nur drauf verweisen... -->
+
+
+### Data Dictionary
+
+Hier sind die entsprechenden Data Dictioniares für die jeweiligen Datensätze. 
+
+
+```{r}
+#| label: tbl-dd-web
+#| tbl-cap: "Data Dictionary für die Web-Umfrage"
+#| echo: false
+#| results: 'asis'
+
+cat("\\begin{landscape}")
+
+kbl(dd_web, booktabs = TRUE, longtable = TRUE, escape = TRUE) %>%
+  kable_styling(
+    latex_options = c("repeat_header", "striped"),
+    font_size = 10,
+    position = "center",
+    repeat_header_text = "\\textbf{(Fortsetzung)}",
+    repeat_header_method = "replace"
+  ) %>%
+  column_spec(1, width = "3.5cm") %>%
+  column_spec(2, width = "5cm") %>%
+  column_spec(3, width = "2.5cm") %>%
+  column_spec(4, width = "7cm")
+
+cat("\\end{landscape}")
+```
+
+
+
+```{r}
+#| label: tbl-dd-vorort-test
+#| tbl-cap: "Data Dictionary für die Vor-Ort-Umfrage"
+#| echo: false
+#| results: 'asis'
+
+cat("\\begin{landscape}")
+
+kbl(dd_vorort, booktabs = TRUE, longtable = TRUE, escape = TRUE) %>%
+  kable_styling(
+    latex_options = c("repeat_header", "striped"),
+    font_size = 10,
+    position = "center",
+    repeat_header_text = "\\textbf{(Fortsetzung)}",
+    repeat_header_method = "replace"
+  ) %>%
+  column_spec(1, width = "3.5cm") %>%
+  column_spec(2, width = "5cm") %>%
+  column_spec(3, width = "2.5cm") %>%
+  column_spec(4, width = "7cm")
+
+cat("\\end{landscape}")
+```
+
+
+```{r}
+#| label: tbl-tages-besucher
+#| tbl-cap: "Tägliche Nutzende Dez. 2023 – Jan. 2024"
+#| echo: false
+#| results: 'asis'
+#| warning: false
+#| message: false
+
+library(readxl)
+library(kableExtra)
+library(dplyr)
+
+
+
+# Optional: Rename columns if needed
+colnames(tagesbesucher) <- c(
+  "Datum", "Anzahl", "Ausgehend", 
+  "Eingehend"
+)
+
+cat("\\begin{landscape}")
+
+kbl(tagesbesucher, booktabs = TRUE, longtable = TRUE, escape = TRUE) %>%
+  kable_styling(
+    latex_options = c("repeat_header", "striped"),
+    font_size = 10,
+    position = "center",
+    repeat_header_text = "\\textbf{(Fortsetzung)}",
+    repeat_header_method = "replace"
+  ) %>%
+  column_spec(1, width = "3cm") %>%
+  column_spec(3, width = "2.5cm") %>%
+  column_spec(4, width = "2.5cm") %>%
+  column_spec(5, width = "2.5cm") %>%
+
+cat("\\end{landscape}")
+```
+
+

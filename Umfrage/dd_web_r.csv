@@ -1,0 +1,40 @@
+﻿Question ID;Description;Data Type;Value Labels;Missing Labels
+G01Q01;Wie oft da gewesen?;Catagorical ;"1 = ""Neu (oder zum ersten Mal hier)"", 2 = ""Ein paar Mal da gewesen"", 3 = ""Erfahren, regelmäßige Nutzung "", 4 = ""Noch nie da gewesen """;N/A
+G01Q02;Nutzertyp (Studierender, Extern..);Catagorical ;"1 = ""Studierende*r"", 2 = ""Promovend*in"" 3 = ""Mitarbeiter*in, Professor*in, etc."",  4 = ""Externe""";N/A
+G01Q03;Wie lange seit letzte Besuch;Catagorical ;"1 = ""Heute "", 2 = ""Kürzlich, diesen Monat"" 3 = ""Etwa 1-6 Monate"",  4 = ""Mehr als 6 Monate """;N/A
+G01Q06;Häufigkeit von Service Benutzung;;;
+G01Q06[SQ001];Buchausleihe (Ausleihe/Rückgabe);Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ002];Fernleihe Abholung/Rückgabe;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ009];Einsicht in Bücher/E-Medien ;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ003];Einzelarbeitsplatz;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ004];Gruppenarbeitsplatz ;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ010];Auskunft & Beratung (Infotheke) ;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ005];Soziales: Kaffee trinken, Leute treffen;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ008];Scanner, Kopierer;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q06[SQ006];Seminarräume;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q07;Erfolg & Probleme beim Services;Catagorical ;"1 = ""Voller Erfolg"", 2 = ""Vieles aber nicht alles geschafft"", 3 = ""Wenige Erfolge"", 4 = ""Keine Erfolge""";N/A
+G02Q11;Wie häufig Probleme oder Schwierigkeiten vom Service;;;
+G02Q11[SQ001];Orientierung ;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ002];Buchausleihe/Einsicht ;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ003];Freien Arbeitsplatz finden;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ009];Technisches: Automaten, Geräte, Wlan, etc.;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ004]; Barrierefreiheit und Zugänglichkeit (z.B. Nutzung der Aufzüge=;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ010];Auskunft oder Personal nicht verfügbar;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ005];Benutzerkonto;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ007];Zugriff auf E-Medien;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G02Q11[SQ008];Anderes ;Catagorical ;"1 = ""Nie"", 2 = ""Selten"", 3 = ""Manchmal"", 4= ""Häufig"", 5 = ""Sehr Häufig"", 6 = ""Keine Antwort""";N/A
+G01Q15;"Free text um ""Anderes (G02Q11[SQ008])"" zu erweitern ";Free Text;String;N/A
+G03Q09;Wie schwierig oder einfach ist Orientierung vor Ort;Catagorical ;"1 = ""Sehr einfach"", 2 = ""Einfach"", 3 = ""Geht so"", 4 =""Schwierig"", 5 = ""Sehr schwierig""";
+G03Q10;Wie man die Services gefunden hat, i.e mit Hilfe von;Catagorical ;"1 = ""Selbst ausprobieren und Suchen (Lagepläne, Beschilderung, etc.)"", 2 = ""Kommiliton*innen oder andere gefragt"", 3 = ""Webseite der USB"", 4= ""Bib-Personal/Auskunft"", 5 = ""USB-Führung"", 6 = ""Erstiveranstaltung"", 7 = ""Nicht gefunden""";
+G03Q21;Welche Service wurde nicht gefunden;Free Text;String;N/A
+G04Q14;Wichtigkeit von Informationsquellen zur Orientierung und Nutzung ;;;
+G04Q14[SQ001];Persönlich (z.b. Auskunft, Führung) ;Catagorical ;"1 = ""Sehr wichtig"", 2 = ""Wichtig "", 3 = ""Weniger wichtig "", 4= ""Unwichtig "", 5 = ""Keine Antwort""";N/A
+G04Q14[SQ002];Webseite (Leitfäden, FAQs);Catagorical ;"1 = ""Sehr wichtig"", 2 = ""Wichtig "", 3 = ""Weniger wichtig "", 4= ""Unwichtig "", 5 = ""Keine Antwort""";N/A
+G04Q14[SQ003];Beschilderung (Schilder, Lagepläne, Wegweiser) ;Catagorical ;"1 = ""Sehr wichtig"", 2 = ""Wichtig "", 3 = ""Weniger wichtig "", 4= ""Unwichtig "", 5 = ""Keine Antwort""";N/A
+G04Q14[SQ004];Broschüre, Flyer (Papier, analog) ;Catagorical ;"1 = ""Sehr wichtig"", 2 = ""Wichtig "", 3 = ""Weniger wichtig "", 4= ""Unwichtig "", 5 = ""Keine Antwort""";N/A
+G04Q14[SQ005];Neue zusätzliche Infoquelle (z.B. Mobile App) ;Catagorical ;"1 = ""Sehr wichtig"", 2 = ""Wichtig "", 3 = ""Weniger wichtig "", 4= ""Unwichtig "", 5 = ""Keine Antwort""";N/A
+G06Q16;Ob man beriets eine AR App benutz hat;Binary;"True = ""Ja"", False = ""Nein""";N/A
+G06Q17;Ob man eine Navi App downloaden wird;Binary;"True = ""Ja"", False = ""Nein""";N/A
+"G06Q19		";Warum man nicht eine App downloaden wird;Free Text;String;N/A
+G06Q20;Funktionen in der App und ;Catagorical ;"1 = ""Orientierung und Wegfindung (z.B.Lesesaaltheke, Arbeitsplätze)"", 2 = ""Weg zum Buch (App führt mich an das Regal, wo das Buch steht)"", 3 = ""Anleitungen und Kontext (Bedienungsanleitungen, Signatursysteme)"", 4= ""Audioführungen zu diversen Themen (Bibliotheksführung, Architektur, Geschichte)"", 5 = ""VR-Repräsentation der Bibliothek (VR = Virtual Reality; zur Orientierung vor dem Besuch)"", 6 = ""Anderes""";
+G04Q16;Erklärung von gewünschte Funktionen in App;Free Text;String;
